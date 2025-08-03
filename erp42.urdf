@@ -1,0 +1,181 @@
+<?xml version="1.0"?>
+<robot name="erp42">
+
+  <!-- Base Link -->
+  <link name="base_link">
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry>
+        <!-- TODO: ERP-42의 실제 베이스 형상에 맞게 수정하세요. -->
+        <!-- 예시: 박스 형태 -->
+        <box size="0.8 0.5 0.2"/>
+      </geometry>
+      <material name="blue">
+        <color rgba="0 0 0.8 1"/>
+      </material>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry>
+        <box size="0.8 0.5 0.2"/>
+      </geometry>
+    </collision>
+    <inertial>
+      <!-- TODO: ERP-42의 실제 질량과 관성 모멘트를 입력하세요. -->
+      <mass value="50"/>
+      <origin xyz="0 0 0"/>
+      <inertia ixx="1.0" ixy="0.0" ixz="0.0" iyy="1.0" iyz="0.0" izz="1.0"/>
+    </inertial>
+  </link>
+
+  <!-- LiDAR Link (VLP-16) -->
+  <link name="lidar_link">
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry>
+        <!-- TODO: VLP-16 LiDAR의 실제 형상에 맞게 수정하세요. -->
+        <!-- 예시: 원통 형태 -->
+        <cylinder radius="0.05" length="0.07"/>
+      </geometry>
+      <material name="black">
+        <color rgba="0 0 0 1"/>
+      </material>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry>
+        <cylinder radius="0.05" length="0.07"/>
+      </geometry>
+    </collision>
+    <inertial>
+      <!-- TODO: LiDAR의 실제 질량과 관성 모멘트를 입력하세요. -->
+      <mass value="0.5"/>
+      <origin xyz="0 0 0"/>
+      <inertia ixx="0.001" ixy="0.0" ixz="0.0" iyy="0.001" iyz="0.0" izz="0.001"/>
+    </inertial>
+  </link>
+
+  <!-- Joint between base_link and lidar_link -->
+  <joint name="base_link_to_lidar_joint" type="fixed">
+    <parent link="base_link"/>
+    <child link="lidar_link"/>
+    <!-- TODO: base_link를 기준으로 LiDAR의 정확한 위치와 방향을 입력하세요. -->
+    <!-- xyz: x, y, z 오프셋 (미터) -->
+    <!-- rpy: roll, pitch, yaw 회전 (라디안) -->
+    <!-- 예시: 로봇 중앙 상단에 위치, 지면으로부터의 높이 고려 -->
+    <origin xyz="0.2 0 0.3" rpy="0 0 0"/>
+  </joint>
+
+  <!-- Wheel Links (Differential Drive - assuming 2 rear drive wheels, 2 front caster wheels) -->
+  <!-- Left Rear Wheel -->
+  <link name="left_rear_wheel_link">
+    <visual>
+      <origin xyz="0 0 0" rpy="1.57079632679 0 0"/> <!-- Rotate wheel to be upright -->
+      <geometry>
+        <!-- TODO: 휠의 실제 반경과 폭을 입력하세요. -->
+        <cylinder radius="0.1" length="0.05"/>
+      </geometry>
+      <material name="grey">
+        <color rgba="0.5 0.5 0.5 1"/>
+      </material>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="1.57079632679 0 0"/>
+      <geometry>
+        <cylinder radius="0.1" length="0.05"/>
+      </geometry>
+    </collision>
+    <inertial>
+      <!-- TODO: 휠의 실제 질량과 관성 모멘트를 입력하세요. -->
+      <mass value="1.0"/>
+      <origin xyz="0 0 0"/>
+      <inertia ixx="0.001" ixy="0.0" ixz="0.0" iyy="0.001" iyz="0.0" izz="0.001"/>
+    </inertial>
+  </link>
+
+  <!-- Joint between base_link and left_rear_wheel_link -->
+  <joint name="base_link_to_left_rear_wheel_joint" type="continuous">
+    <parent link="base_link"/>
+    <child link="left_rear_wheel_link"/>
+    <!-- TODO: 휠베이스와 트랙 폭을 고려하여 정확한 위치를 입력하세요. -->
+    <!-- xyz: x (휠베이스의 절반, 뒤쪽), y (트랙 폭의 절반, 왼쪽), z (휠 반경) -->
+    <origin xyz="-0.25 0.25 -0.1" rpy="0 0 0"/>
+    <axis xyz="0 1 0"/> <!-- Rotation around Y-axis for wheel -->
+  </joint>
+
+  <!-- Right Rear Wheel -->
+  <link name="right_rear_wheel_link">
+    <visual>
+      <origin xyz="0 0 0" rpy="1.57079632679 0 0"/>
+      <geometry>
+        <cylinder radius="0.1" length="0.05"/>
+      </geometry>
+      <material name="grey"/>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="1.57079632679 0 0"/>
+      <geometry>
+        <cylinder radius="0.1" length="0.05"/>
+      </geometry>
+    </collision>
+    <inertial>
+      <mass value="1.0"/>
+      <origin xyz="0 0 0"/>
+      <inertia ixx="0.001" ixy="0.0" ixz="0.0" iyy="0.001" iyz="0.0" izz="0.001"/>
+    </inertial>
+  </link>
+
+  <!-- Joint between base_link and right_rear_wheel_link -->
+  <joint name="base_link_to_right_rear_wheel_joint" type="continuous">
+    <parent link="base_link"/>
+    <child link="right_rear_wheel_link"/>
+    <!-- TODO: 휠베이스와 트랙 폭을 고려하여 정확한 위치를 입력하세요. -->
+    <!-- xyz: x (휠베이스의 절반, 뒤쪽), y (트랙 폭의 절반, 오른쪽), z (휠 반경) -->
+    <origin xyz="-0.25 -0.25 -0.1" rpy="0 0 0"/>
+    <axis xyz="0 1 0"/>
+  </joint>
+
+  <!-- Front Caster Wheel (assuming a single front caster for simplicity, ERP-42 might have two) -->
+  <link name="front_caster_link">
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry>
+        <!-- TODO: 캐스터 휠의 실제 형상에 맞게 수정하세요. -->
+        <sphere radius="0.05"/>
+      </geometry>
+      <material name="grey"/>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry>
+        <sphere radius="0.05"/>
+      </geometry>
+    </collision>
+    <inertial>
+      <mass value="0.2"/>
+      <origin xyz="0 0 0"/>
+      <inertia ixx="0.0001" ixy="0.0" ixz="0.0" iyy="0.0001" iyz="0.0" izz="0.0001"/>
+    </inertial>
+  </link>
+
+  <!-- Joint between base_link and front_caster_link -->
+  <joint name="base_link_to_front_caster_joint" type="fixed">
+    <parent link="base_link"/>
+    <child link="front_caster_link"/>
+    <!-- TODO: 캐스터 휠의 정확한 위치를 입력하세요. -->
+    <!-- xyz: x (휠베이스의 절반, 앞쪽), y (중앙), z (캐스터 휠 반경) -->
+    <origin xyz="0.3 0 -0.15" rpy="0 0 0"/>
+  </joint>
+
+  <!-- Materials (optional, for RViz visualization) -->
+  <material name="blue">
+    <color rgba="0 0 0.8 1"/>
+  </material>
+  <material name="black">
+    <color rgba="0 0 0 1"/>
+  </material>
+  <material name="grey">
+    <color rgba="0.5 0.5 0.5 1"/>
+  </material>
+
+</robot>
